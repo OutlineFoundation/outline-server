@@ -11,7 +11,7 @@
     "@typescript-eslint/eslint-plugin": "^7.7.0",
     "@typescript-eslint/parser": "^7.7.0",
     "@webpack-cli/serve": "^2.0.5",
-    "browserslist": "^4.20.3",
+    "browserslist": "^4.29.6",
     "eslint": "^8.10.0",
     "eslint-import-resolver-typescript": "^2.7.1",
     "eslint-plugin-compat": "^4.0.2",
