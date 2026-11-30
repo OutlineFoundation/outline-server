@@ -16,7 +16,6 @@ import * as child_process from 'child_process';
 import * as fs from 'fs';
 import * as http from 'http';
 import * as jsyaml from 'js-yaml';
-import * as mkdirp from 'mkdirp';
 import * as path from 'path';
 
 import * as logging from '../infrastructure/logging';
@@ -161,7 +160,7 @@ export async function startPrometheus(
 }
 
 async function writePrometheusConfigToDisk(configFilename: string, configJson: {}) {
-  await mkdirp.sync(path.dirname(configFilename));
+  fs.mkdirSync(path.dirname(configFilename), {recursive: true});
   const ymlTxt = jsyaml.safeDump(configJson, {sortKeys: true});
   // Write the file asynchronously to prevent blocking the node thread.
   await new Promise<void>((resolve, reject) => {

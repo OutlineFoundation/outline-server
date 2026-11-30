@@ -13,8 +13,8 @@
 // limitations under the License.
 
 import * as child_process from 'child_process';
+import * as fs from 'fs';
 import * as jsyaml from 'js-yaml';
-import * as mkdirp from 'mkdirp';
 import * as path from 'path';
 
 import * as file from '../infrastructure/file';
@@ -93,7 +93,7 @@ export class OutlineShadowsocksServer implements ShadowsocksServer {
         keysJson.keys.push(key);
       }
 
-      mkdirp.sync(path.dirname(this.configFilename));
+      fs.mkdirSync(path.dirname(this.configFilename), {recursive: true});
 
       try {
         file.atomicWriteFileSync(this.configFilename, jsyaml.safeDump(keysJson, {sortKeys: true}));
