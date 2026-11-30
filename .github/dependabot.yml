@@ -30,3 +30,49 @@ updates:
           - "*"
     commit-message:
       prefix: ci
+
+  # npm and Go modules get security updates only: `open-pull-requests-limit: 0`
+  # turns version updates off, and security updates have their own fixed limit.
+  # Without a group, Dependabot opens one pull request per advisory, and they
+  # all rewrite the same lockfile, so each merge forces the others to rebase.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    # Only version updates honour a cooldown, so this does not delay security
+    # fixes. It is set so that version updates are safe if ever turned on.
+    cooldown:
+      default-days: 14
+    groups:
+      # Patch and minor fixes in one pull request. Major bumps stay out of the
+      # group and get their own, since they tend to need code changes.
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    # Only version updates honour a cooldown, so this does not delay security
+    # fixes. It is set so that version updates are safe if ever turned on.
+    cooldown:
+      default-days: 14
+    groups:
+      gomod-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore
