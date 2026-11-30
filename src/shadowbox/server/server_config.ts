@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import * as uuidv4 from 'uuid/v4';
+import {randomUUID} from 'crypto';
 
 import * as json_config from '../infrastructure/json_config';
 import {DataLimit} from '../model/access_key';
@@ -58,7 +58,7 @@ export interface RolloutConfigJson {
 export function readServerConfig(filename: string): json_config.JsonConfig<ServerConfigJson> {
   try {
     const config = json_config.loadFileConfig<ServerConfigJson>(filename);
-    config.data().serverId = config.data().serverId || uuidv4();
+    config.data().serverId = config.data().serverId || randomUUID();
     config.data().metricsEnabled = config.data().metricsEnabled || false;
     config.data().createdTimestampMs = config.data().createdTimestampMs || Date.now();
     config.data().hostname = config.data().hostname || process.env.SB_PUBLIC_IP;
