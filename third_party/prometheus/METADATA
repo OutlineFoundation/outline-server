@@ -10,21 +10,21 @@ third_party {
   }
   url {
     type: ARCHIVE
-    value: "https://github.com/prometheus/prometheus/releases/download/v2.53.4/prometheus-2.53.4.linux-amd64.tar.gz"
+    value: "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.linux-amd64.tar.gz"
   }
   url {
     type: ARCHIVE
-    value: "https://github.com/prometheus/prometheus/releases/download/v2.53.4/prometheus-2.53.4.linux-arm64.tar.gz"
+    value: "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.linux-arm64.tar.gz"
   }
   url {
     type: ARCHIVE
-    value: "https://github.com/prometheus/prometheus/releases/download/v2.53.4/prometheus-2.53.4.darwin-amd64.tar.gz"
+    value: "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.darwin-amd64.tar.gz"
   }
   url {
     type: ARCHIVE
-    value: "https://github.com/prometheus/prometheus/releases/download/v2.53.4/prometheus-2.53.4.darwin-arm64.tar.gz"
+    value: "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.darwin-arm64.tar.gz"
   }
-  version: "2.53.4"
-  last_upgrade_date { year: 2025 month: 3 day: 20 }
+  version: "3.13.7"
+  last_upgrade_date { year: 2026 month: 12 day: 15 }
   license_type: PERMISSIVE
 }
