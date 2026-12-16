@@ -11,16 +11,16 @@ tasks:
   prometheus:download-*-*:
     desc: Download and extract prometheus binary
     vars:
-      VERSION: '3.13.7'
+      VERSION: '3.17.0'
       GOOS: '{{index .MATCH 0}}'
       GOARCH: '{{index .MATCH 1}}'
       TEMPFILE: {sh: mktemp}
       SHA256: '{{printf "%v/%v" .GOOS .GOARCH | get
           (dict
-            "linux/amd64" "69b8fa6c5edd912da5f5ad1d8a89520c325cd859a0838b30bf98621e593dac89"
-            "linux/arm64" "ae7a89897e666e98ccf7ebd92fad605a62d49123529d18ac1106fcdc326bbe92"
-            "darwin/amd64" "0283b1f2dd714c576eedd07fb2aa00f78bfa9aa4978660a04612d6bddf5924b6"
-            "darwin/arm64" "733f8142149191836043aad5b4c8a20f12f912b1d101cf9fe108c87b5843ef26"
+            "linux/amd64" "9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427"
+            "linux/arm64" "149efa3659ecb9b656f49ed1c3f6527e5d069730a0f7f54e072afa8f2377ae04"
+            "darwin/amd64" "4828ff9547ed628178fb21aa53f7325669cb131eeca77fda502e38b806578948"
+            "darwin/arm64" "9b104a44c145964e774e03a846a81a7021afc2647410a8d486119ca72e8523df"
           )
         }}'
       TARGET_DIR: '{{joinPath .OUTPUT_BASE "prometheus" .GOOS .GOARCH}}'
