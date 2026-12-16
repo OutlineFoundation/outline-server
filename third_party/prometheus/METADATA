@@ -10,19 +10,21 @@ third_party {
   }
   url {
     type: ARCHIVE
-    value: "https://github.com/prometheus/prometheus/archive/refs/tags/v3.13.7.tar.gz"
+    value: "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.linux-amd64.tar.gz"
   }
   url {
     type: ARCHIVE
-    value: "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-web-ui-3.13.7.tar.gz"
+    value: "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.linux-arm64.tar.gz"
+  }
+  url {
+    type: ARCHIVE
+    value: "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.darwin-amd64.tar.gz"
+  }
+  url {
+    type: ARCHIVE
+    value: "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.darwin-arm64.tar.gz"
   }
   version: "3.13.7"
-  last_upgrade_date { year: 2026 month: 12 day: 16 }
+  last_upgrade_date { year: 2026 month: 12 day: 15 }
   license_type: PERMISSIVE
-  local_modifications:
-    "Built from source by third_party/Taskfile.yml with the Go toolchain pinned in "
-    "go.mod, the upstream release tags (netgo, builtinassets) plus remove_all_sd "
-    "to leave out the service-discovery plugins, and these module versions "
-    "applied on top of the release: golang.org/x/net v0.65.0, golang.org/x/crypto "
-    "v0.62.0, github.com/go-openapi/swag v0.30.1."
 }

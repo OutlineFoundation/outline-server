@@ -3,80 +3,39 @@ version: '3'
 requires:
   vars: [OUTPUT_BASE]
 
-vars:
-  # Prometheus is built from source rather than taken from the upstream release
-  # binaries: upstream builds lag the Go toolchain and golang.org/x releases, so
-  # the prebuilt binary carries advisories that the Quay security scanner flags
-  # on every shadowbox image. Building it here uses the Go version pinned in
-  # go.mod and lets us pin fixed module versions on top of the release.
-  PROMETHEUS_VERSION: '3.13.7'
-  # Use the Go toolchain this repository pins in go.mod, not whatever the
-  # Prometheus tree asks for.
-  PROMETHEUS_GOTOOLCHAIN:
-    sh: printf 'go%s' "$(sed -n 's/^go //p' '{{.ROOT_DIR}}/go.mod')"
-  # module@version pairs applied with `go get` on top of the Prometheus release.
-  PROMETHEUS_DEP_UPGRADES: 'golang.org/x/net@v0.65.0 golang.org/x/crypto@v0.62.0 github.com/go-openapi/swag@v0.30.1'
-
 tasks:
   prometheus:debug:
     cmds:
       - echo {{.GOOS}}
 
-  prometheus:source:
-    desc: Fetch the Prometheus source and web UI, and apply dependency fixes
+  prometheus:download-*-*:
+    desc: Download and extract prometheus binary
     vars:
-      VERSION: '{{.PROMETHEUS_VERSION}}'
-      SRC_DIR: '{{joinPath .OUTPUT_BASE "prometheus" "src"}}'
-      SRC_SHA256: 'f5bbf03cd2f2e4ce545d4156fef28f5397360d67b60ccc0891769812cba049f8'
-      UI_SHA256: '02c12ea91c3934730713cb7e6b4d90cc5575c198f86c67009b8e9f1d37794d10'
-      SRC_TEMPFILE: {sh: mktemp}
-      UI_TEMPFILE: {sh: mktemp}
-    generates: ['{{joinPath .SRC_DIR "web/ui/embed.go"}}']
-    sources: ['Taskfile.yml']
-    cmds:
-      - rm -rf '{{.SRC_DIR}}'
-      - mkdir -p '{{.SRC_DIR}}'
-      - node '{{joinPath .ROOT_DIR "src/build/download_file.mjs"}}' --url='https://github.com/prometheus/prometheus/archive/refs/tags/v{{.VERSION}}.tar.gz' --out='{{.SRC_TEMPFILE}}' --sha256='{{.SRC_SHA256}}'
-      - defer: rm -f '{{.SRC_TEMPFILE}}'
-      - tar -zx -f '{{.SRC_TEMPFILE}}' --strip-components=1 -C '{{.SRC_DIR}}'
-      # The compiled web UI is published with every release; it is built from the
-      # same tag, so there is no need to run the UI's npm build here.
-      - node '{{joinPath .ROOT_DIR "src/build/download_file.mjs"}}' --url='https://github.com/prometheus/prometheus/releases/download/v{{.VERSION}}/prometheus-web-ui-{{.VERSION}}.tar.gz' --out='{{.UI_TEMPFILE}}' --sha256='{{.UI_SHA256}}'
-      - defer: rm -f '{{.UI_TEMPFILE}}'
-      - tar -zx -f '{{.UI_TEMPFILE}}' -C '{{joinPath .SRC_DIR "web/ui"}}'
-      - cd '{{.SRC_DIR}}' && bash scripts/compress_assets.sh
-      # Pin the Go modules that the upstream binary ships with known advisories.
-      # Keep this list in sync with PROMETHEUS_DEP_UPGRADES below; drop entries
-      # once an upstream release carries them.
-      - cd '{{.SRC_DIR}}' && GOTOOLCHAIN='{{.PROMETHEUS_GOTOOLCHAIN}}' go get {{.PROMETHEUS_DEP_UPGRADES}}
-
-  prometheus:build-*-*:
-    desc: Build the Prometheus binary from source for GOOS-GOARCH
-    vars:
-      VERSION: '{{.PROMETHEUS_VERSION}}'
-      SRC_DIR: '{{joinPath .OUTPUT_BASE "prometheus" "src"}}'
+      VERSION: '3.13.7'
       GOOS: '{{index .MATCH 0}}'
       GOARCH: '{{index .MATCH 1}}'
+      TEMPFILE: {sh: mktemp}
+      SHA256: '{{printf "%v/%v" .GOOS .GOARCH | get
+          (dict
+            "linux/amd64" "69b8fa6c5edd912da5f5ad1d8a89520c325cd859a0838b30bf98621e593dac89"
+            "linux/arm64" "ae7a89897e666e98ccf7ebd92fad605a62d49123529d18ac1106fcdc326bbe92"
+            "darwin/amd64" "0283b1f2dd714c576eedd07fb2aa00f78bfa9aa4978660a04612d6bddf5924b6"
+            "darwin/arm64" "733f8142149191836043aad5b4c8a20f12f912b1d101cf9fe108c87b5843ef26"
+          )
+        }}'
       TARGET_DIR: '{{joinPath .OUTPUT_BASE "prometheus" .GOOS .GOARCH}}'
       TARGET: '{{joinPath .TARGET_DIR "prometheus"}}'
-      LDFLAGS: >-
-        -s -w
-        -X github.com/prometheus/common/version.Version={{.VERSION}}
-        -X github.com/prometheus/common/version.Branch=HEAD
-        -X github.com/prometheus/common/version.BuildUser=outline@shadowbox
     generates: ['{{.TARGET}}']
     sources: ['Taskfile.yml']
     preconditions:
       - {sh: "[[ '{{.GOOS}}' =~ 'linux|darwin' ]]", msg: "invalid GOOS {{.GOOS}}"}
       - {sh: "[[ '{{.GOARCH}}' =~ 'amd64|arm64' ]]", msg: "invalid GOARCH {{.GOARCH}}"}
     cmds:
-      - task: prometheus:source
+      - node '{{joinPath .ROOT_DIR "src/build/download_file.mjs"}}' --url='https://github.com/prometheus/prometheus/releases/download/v{{.VERSION}}/prometheus-{{.VERSION}}.{{.GOOS}}-{{.GOARCH}}.tar.gz' --out='{{.TEMPFILE}}' --sha256='{{.SHA256}}'
+      - defer: rm -f '{{.TEMPFILE}}'
       - mkdir -p '{{.TARGET_DIR}}'
-      # Same tags as the upstream release build (netgo, builtinassets), plus
-      # remove_all_sd: shadowbox only scrapes static targets, so the cloud
-      # service-discovery plugins and their SDKs (AWS, Azure, Docker, ...) are
-      # left out. GOWORK=off because the Prometheus tree carries a go.work.
-      - cd '{{.SRC_DIR}}' && GOTOOLCHAIN='{{.PROMETHEUS_GOTOOLCHAIN}}' GOWORK=off GOOS={{.GOOS}} GOARCH={{.GOARCH}} CGO_ENABLED=0 go build -trimpath -buildvcs=false -tags netgo,builtinassets,remove_all_sd -ldflags='{{.LDFLAGS}}' -o '{{.TARGET}}' ./cmd/prometheus
+      - tar -zx -f '{{.TEMPFILE}}' --strip-components=1 -C '{{.TARGET_DIR}}' 'prometheus-{{.VERSION}}.{{.GOOS}}-{{.GOARCH}}/prometheus'
+      - chmod +x '{{.TARGET}}'
 
   prometheus:copy-*-*:
     desc: Copy prometheus binary to target directory
@@ -86,6 +45,6 @@ tasks:
       GOOS: '{{index .MATCH 0}}'
       GOARCH: '{{index .MATCH 1}}'
     cmds:
-      - task: prometheus:build-{{.GOOS}}-{{.GOARCH}}
+      - task: prometheus:download-{{.GOOS}}-{{.GOARCH}}
       - mkdir -p '{{.TARGET_DIR}}'
       - cp -R '{{joinPath .OUTPUT_BASE "prometheus" .GOOS .GOARCH}}'/* '{{.TARGET_DIR}}/'
